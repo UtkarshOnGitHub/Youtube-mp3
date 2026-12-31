@@ -45,28 +45,25 @@ export function InputWithTag() {
   };
 
   const onSubmit = async(e) => {
+    e.preventDefault();
     setIsLoader(true)
     setValue(null)
-    const apiKey = process.env.NEXT_PUBLIC_API_SECRET_KEY;
-    e.preventDefault();
-    const options = {
-        method: "GET",
-        headers: {
-          "x-rapidapi-key": apiKey,
-          "x-rapidapi-host": "youtube-mp36.p.rapidapi.com",
-        },
-      };
-      const url = "https://youtube-mp36.p.rapidapi.com/dl?id=" + link;
-      try {
-        const response = await fetch(url, options);
-        const result = await response.json();
-        console.log(result);
-        setValue(result)
-        setIsLoader(false)
-      } catch (error) {
-        console.error(error);
-        setIsLoader(false)
+    try {
+      const response = await fetch("/api/download", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: link }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || "Download request failed");
       }
+      setValue(result)
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setIsLoader(false)
+    }
   };
 
 //   if(loader){
